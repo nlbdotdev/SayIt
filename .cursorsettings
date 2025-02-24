@@ -1,0 +1,27 @@
+{
+    "packageManager": "pnpm",
+    "name": "SayIt",
+    "description": "SayIt is a lightweight, AI-powered AAC (Augmentative and Alternative Communication) tool designed for speech-challenged users. It provides a predictive, emoji-based word grid that dynamically updates based on user input, enabling fast and intuitive sentence construction. SayIt prioritizes core vocabulary, visual communication, and accessibility while leveraging AI for smart word predictions. The goal is to create a seamless and scalable communication experience that grows with the user.",
+    "features": [
+        "🧩 Dynamic word grid with AI-powered predictions",
+        "🔡 Core vocabulary optimized for real-world communication",
+        "🖼️ Emoji and open-source symbol support",
+        "💬 Real-time sentence building with visual feedback",
+        "🚀 Lightweight Svelte/Tailwind-based UI for speed and accessibility",
+        "☁️ Optional cloud-based personalization & user preferences"
+    ],
+    "status": "MVP Development",
+    "stack": [
+        "Svelte",
+        "Tailwind CSS",
+        "Supabase (for user data & preferences)",
+        "GPT-4 API (for AI-driven word prediction)"
+    ],
+    "next_steps": [
+        "✅ Build static core word grid",
+        "✅ Implement dynamic prediction zone",
+        "✅ Add sentence-building functionality",
+        "⏳ Test with real users & refine AI predictions",
+        "⏳ Explore symbol customization & alternative UI modes"
+    ]
+} 
