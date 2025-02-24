@@ -4,19 +4,19 @@
 </script>
 
 <main class="h-screen w-full bg-gray-100 p-4">
-	<PaneGroup direction="vertical" style="height: calc(100% - 2rem)" class="rounded-lg" autoSaveId="MainPaneGroup">
+	<PaneGroup direction="vertical" style="height: calc(100% - 2rem)" class="rounded-xl shadow-lg bg-gray-50" autoSaveId="MainPaneGroup">
 		<!-- Message Display Box -->
-		<Pane defaultSize={12.5} class="rounded-lg bg-blue-500" style="min-height: 100px">
-			<div class="flex h-full items-center justify-center p-4">
-				<div class="text-2xl">Message Box</div>
+		<Pane defaultSize={12.5} class="rounded-lg" style="min-height: 100px">
+			<div class="flex h-full items-center justify-center bg-blue-50 p-4 rounded-lg shadow-sm">
+				<div class="text-2xl text-gray-700 font-medium">Message Box</div>
 			</div>
 		</Pane>
 		<Resizer orientation="horizontal" />
 		
 		<!-- Predictive Phrases -->
 		<Pane defaultSize={12.5}>
-			<div class="flex h-full items-center justify-center bg-purple-100 p-4 shadow">
-				<div class="text-2xl">Predictive Phrases</div>
+			<div class="flex h-full items-center justify-center bg-purple-50 p-4 rounded-lg shadow-sm">
+				<div class="text-2xl text-gray-700 font-medium">Predictive Phrases</div>
 			</div>
 		</Pane>
 		
@@ -26,18 +26,18 @@
 		<Pane defaultSize={75} style="min-height: 200px">
 			<PaneGroup direction="horizontal" style="height: 100%" class="rounded-lg" autoSaveId="BottomPaneGroup">
 				<!-- Core Words -->
-				<Pane defaultSize={50} class="rounded-lg bg-muted" style="min-width: 0">
-					<div class="flex h-full items-center justify-center bg-yellow-100 p-4 shadow">
-						<div class="text-2xl">Core Words</div>
+				<Pane defaultSize={50} class="rounded-lg" style="min-width: 0">
+					<div class="flex h-full items-center justify-center bg-green-50 p-4 rounded-lg shadow-sm">
+						<div class="text-2xl text-gray-700 font-medium">Core Words</div>
 					</div>
 				</Pane>
 				
 				<Resizer orientation="vertical" />
 				
 				<!-- Predictive Words -->
-				<Pane defaultSize={50} class="rounded-lg bg-muted" style="min-width: 0">
-					<div class="flex h-full items-center justify-center bg-green-100 p-4 shadow">
-						<div class="text-2xl">Predictive Words</div>
+				<Pane defaultSize={50} class="rounded-lg" style="min-width: 0">
+					<div class="flex h-full items-center justify-center bg-amber-50 p-4 rounded-lg shadow-sm">
+						<div class="text-2xl text-gray-700 font-medium">Predictive Words</div>
 					</div>
 				</Pane>
 			</PaneGroup>
