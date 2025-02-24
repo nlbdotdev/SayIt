@@ -1,6 +1,7 @@
 <script lang="ts">
     import MainLayout from "../components/panes/MainLayout.svelte";
     import MobileLayout from "../components/panes/MobileLayout.svelte";
+    import FloatingMenu from "../components/FloatingMenu.svelte";
 </script>
 
 <main class="h-screen w-full bg-gray-100">
@@ -10,6 +11,7 @@
     <div class="block md:hidden h-full">
         <MobileLayout />
     </div>
+    <FloatingMenu />
 </main>
 
 <style>
