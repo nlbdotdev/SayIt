@@ -1,29 +1,62 @@
 <script lang="ts">
+	import { PaneGroup, Pane, PaneResizer } from "paneforge";
+	// Assuming you have a dots icon - you'll need to import it or create one
+    import {GripVertical, GripHorizontal} from 'lucide-svelte';
 </script>
 
-<main class="flex h-screen w-full flex-col gap-4 bg-gray-100 p-4">
-	<!-- Message Display Box -->
-	<div class="h-1/8 rounded-lg bg-blue-100 p-4 shadow" role="region" aria-label="Message Display">
-		<div class="text-2xl text-center">Message Box</div>
-	</div>
-
-	<!-- Predictive Phrases -->
-	<div class="h-1/8 rounded-lg bg-purple-100 p-4 shadow" role="region" aria-label="Predictive Phrases">
-		<div class="text-2xl text-center">Predictive Phrases</div>
-	</div>
-
-	<!-- Bottom Section - Core Words and Predictive Words side by side -->
-	<div class="flex flex-1 gap-4 md:flex-row flex-col">
-		<!-- Core Words -->
-		<div class="flex-1 rounded-lg bg-yellow-100 p-4 shadow" role="region" aria-label="Core Words">
-			<div class="text-2xl text-center">Core Words</div>
-		</div>
-
-		<!-- Predictive Words -->
-		<div class="flex-1 rounded-lg bg-green-100 p-4 shadow" role="region" aria-label="Predictive Words">
-			<div class="text-2xl text-center">Predictive Words</div>
-		</div>
-	</div>
+<main class="h-screen w-full bg-gray-100 p-4">
+	<PaneGroup direction="vertical" class="h-full">
+		<!-- Message Display Box -->
+		<Pane defaultSize={12.5}>
+			<div class="flex h-full items-center justify-center rounded-lg bg-blue-100 p-4 shadow">
+				<div class="text-2xl">Message Box</div>
+			</div>
+		</Pane>
+		
+		<PaneResizer class="relative flex h-2 items-center justify-center bg-background">
+			<div class="z-10 flex h-5 w-7 items-center justify-center rounded-sm border bg-white">  
+				<GripVertical class="size-4 text-black" />
+			</div>
+		</PaneResizer>
+		
+		<!-- Predictive Phrases -->
+		<Pane defaultSize={12.5}>
+			<div class="flex h-full items-center justify-center rounded-lg bg-purple-100 p-4 shadow">
+				<div class="text-2xl">Predictive Phrases</div>
+			</div>
+		</Pane>
+		
+		<PaneResizer class="relative flex h-2 items-center justify-center bg-background">
+			<div class="z-10 flex h-5 w-7 items-center justify-center rounded-sm border bg-white">
+				<GripHorizontal class="size-4 text-black" />
+			</div>
+		</PaneResizer>
+		
+		<!-- Bottom Section -->
+		<Pane defaultSize={75}>
+			<PaneGroup direction="horizontal" class="h-full">
+				<!-- Core Words -->
+				<Pane defaultSize={50}>
+					<div class="flex h-full items-center justify-center rounded-lg bg-yellow-100 p-4 shadow">
+						<div class="text-2xl">Core Words</div>
+					</div>
+				</Pane>
+				
+				<PaneResizer class="relative flex w-2 items-center justify-center bg-background">
+					<div class="z-10 flex h-7 w-5 items-center justify-center rounded-sm border bg-white">
+						<GripHorizontal class="size-4 text-black" />
+					</div>
+				</PaneResizer>
+				
+				<!-- Predictive Words -->
+				<Pane defaultSize={50}>
+					<div class="flex h-full items-center justify-center rounded-lg bg-green-100 p-4 shadow">
+						<div class="text-2xl">Predictive Words</div>
+					</div>
+				</Pane>
+			</PaneGroup>
+		</Pane>
+	</PaneGroup>
 </main>
 
 <style>
