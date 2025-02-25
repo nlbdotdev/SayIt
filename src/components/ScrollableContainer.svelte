@@ -14,17 +14,22 @@
     let resizeObserver: ResizeObserver;
     let dragStartTime = 0;
     let hasMoved = false;
+    let needsScrollbar = false;
 
     onMount(() => {
         resizeObserver = new ResizeObserver(() => {
             updateThumbPosition();
+            checkIfNeedsScrollbar();
         });
 
         if (contentContainer) {
             resizeObserver.observe(contentContainer);
             contentContainer.addEventListener('scroll', updateThumbPosition);
             window.addEventListener('resize', updateThumbPosition);
-            setTimeout(updateThumbPosition, 0);
+            setTimeout(() => {
+                updateThumbPosition();
+                checkIfNeedsScrollbar();
+            }, 0);
         }
     });
 
@@ -36,6 +41,16 @@
             window.removeEventListener('resize', updateThumbPosition);
         }
     });
+
+    function checkIfNeedsScrollbar() {
+        if (!contentContainer) return;
+        
+        if (direction === 'vertical') {
+            needsScrollbar = contentContainer.scrollHeight > contentContainer.clientHeight;
+        } else {
+            needsScrollbar = contentContainer.scrollWidth > contentContainer.clientWidth;
+        }
+    }
 
     function isInteractive(element: HTMLElement): boolean {
         const interactiveTags = ['BUTTON', 'A', 'INPUT', 'SELECT', 'TEXTAREA'];
@@ -206,6 +221,9 @@
             scrollThumb.style.width = `${thumbSize}px`;
             scrollThumb.style.transform = `translateX(${thumbPos}px)`;
         }
+
+        // Check if scrollbar is needed
+        checkIfNeedsScrollbar();
     }
 </script>
 
@@ -213,6 +231,7 @@
     class="scroll-container relative h-full w-full overflow-hidden"
     class:cursor-grab={!isDragging}
     class:cursor-grabbing={isDragging && hasMoved}
+    class:has-scrollbar={needsScrollbar}
     data-direction={direction}
     data-position={scrollbarPosition}
     on:mousedown={onContainerMouseDown}
@@ -231,42 +250,44 @@
     </div>
 
     <!-- Custom scrollbar -->
-    {#if direction === 'vertical'}
-        <div 
-            bind:this={scrollTrack}
-            class="absolute w-8 bg-gray-100 rounded-xl"
-            class:left-2={scrollbarPosition === 'left'}
-            class:right-2={scrollbarPosition === 'right'}
-            style="top: 4px; bottom: 4px;"
-        >
-            <div
-                bind:this={scrollThumb}
-                on:mousedown|stopPropagation={onThumbMouseDown}
-                class="absolute w-full bg-white rounded-xl cursor-pointer shadow-md flex items-center justify-center"
-                class:shadow-lg={isThumbDragging}
-                class:bg-gray-50={isThumbDragging}
+    {#if needsScrollbar}
+        {#if direction === 'vertical'}
+            <div 
+                bind:this={scrollTrack}
+                class="absolute w-8 bg-gray-100 rounded-xl"
+                class:left-2={scrollbarPosition === 'left'}
+                class:right-2={scrollbarPosition === 'right'}
+                style="top: 4px; bottom: 4px;"
             >
-                <MoveVertical class="size-5 text-gray-400" />
+                <div
+                    bind:this={scrollThumb}
+                    on:mousedown|stopPropagation={onThumbMouseDown}
+                    class="absolute w-full bg-white rounded-xl cursor-pointer shadow-md flex items-center justify-center"
+                    class:shadow-lg={isThumbDragging}
+                    class:bg-gray-50={isThumbDragging}
+                >
+                    <MoveVertical class="size-5 text-gray-400" />
+                </div>
             </div>
-        </div>
-    {:else}
-        <div 
-            bind:this={scrollTrack}
-            class="absolute h-8 bg-gray-100 rounded-xl"
-            class:top-2={scrollbarPosition === 'top'}
-            class:bottom-2={scrollbarPosition === 'bottom'}
-            style="left: 4px; right: 4px;"
-        >
-            <div
-                bind:this={scrollThumb}
-                on:mousedown|stopPropagation={onThumbMouseDown}
-                class="absolute h-full bg-white rounded-xl cursor-pointer shadow-md flex items-center justify-center"
-                class:shadow-lg={isThumbDragging}
-                class:bg-gray-50={isThumbDragging}
+        {:else}
+            <div 
+                bind:this={scrollTrack}
+                class="absolute h-8 bg-gray-100 rounded-xl"
+                class:top-2={scrollbarPosition === 'top'}
+                class:bottom-2={scrollbarPosition === 'bottom'}
+                style="left: 4px; right: 4px;"
             >
-                <MoveHorizontal class="size-5 text-gray-400" />
+                <div
+                    bind:this={scrollThumb}
+                    on:mousedown|stopPropagation={onThumbMouseDown}
+                    class="absolute h-full bg-white rounded-xl cursor-pointer shadow-md flex items-center justify-center"
+                    class:shadow-lg={isThumbDragging}
+                    class:bg-gray-50={isThumbDragging}
+                >
+                    <MoveHorizontal class="size-5 text-gray-400" />
+                </div>
             </div>
-        </div>
+        {/if}
     {/if}
 </div>
 
@@ -276,24 +297,20 @@
         display: none;
     }
 
-    /* Ensure content doesn't overlap scrollbars */
-    .scroll-container {
-        padding: var(--scrollbar-padding, 0px);
-    }
-
-    :global(.scroll-container[data-direction="vertical"][data-position="right"]) {
+    /* Only apply padding when scrollbar is needed */
+    :global(.scroll-container.has-scrollbar[data-direction="vertical"][data-position="right"]) {
         padding-right: 48px;
     }
 
-    :global(.scroll-container[data-direction="vertical"][data-position="left"]) {
+    :global(.scroll-container.has-scrollbar[data-direction="vertical"][data-position="left"]) {
         padding-left: 48px;
     }
 
-    :global(.scroll-container[data-direction="horizontal"][data-position="bottom"]) {
+    :global(.scroll-container.has-scrollbar[data-direction="horizontal"][data-position="bottom"]) {
         padding-bottom: 48px;
     }
 
-    :global(.scroll-container[data-direction="horizontal"][data-position="top"]) {
+    :global(.scroll-container.has-scrollbar[data-direction="horizontal"][data-position="top"]) {
         padding-top: 48px;
     }
 
