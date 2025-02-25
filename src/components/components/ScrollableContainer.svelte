@@ -24,6 +24,43 @@
     let hasMoved = false;
     let needsScrollbar = false;
 
+    // Export the scrollTo method for external use
+    export function scrollToElement(element: HTMLElement, options: { behavior?: ScrollBehavior, block?: ScrollLogicalPosition } = {}) {
+        if (!contentContainer || !element) return;
+
+        const elementRect = element.getBoundingClientRect();
+        const containerRect = contentContainer.getBoundingClientRect();
+        const relativeTop = elementRect.top - containerRect.top + contentContainer.scrollTop;
+
+        if (options.behavior === 'smooth') {
+            const startPosition = contentContainer.scrollTop;
+            const distance = relativeTop - startPosition;
+            const duration = 300; // Match the slide transition duration
+            const startTime = performance.now();
+
+            function animate(currentTime: number) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                
+                // Use easeOutQuint to match quintOut from Svelte
+                const easeProgress = 1 - Math.pow(1 - progress, 5);
+                
+                contentContainer.scrollTop = startPosition + (distance * easeProgress);
+
+                if (progress < 1) {
+                    requestAnimationFrame(animate);
+                } else {
+                    updateThumbPosition();
+                }
+            }
+
+            requestAnimationFrame(animate);
+        } else {
+            contentContainer.scrollTop = relativeTop;
+            updateThumbPosition();
+        }
+    }
+
     // Subscribe to scrollbarsVisible changes to trigger recalculation
     $: if ($scrollbarsVisible) {
         // Wait for next tick to ensure DOM is updated
