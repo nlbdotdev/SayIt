@@ -1,6 +1,60 @@
 <script lang="ts">
+	import ScrollableContainer from '../ScrollableContainer.svelte';
+	import Stack from '../components/Stack.svelte';
 </script>
 
-<div class="h-full w-full flex items-center justify-center bg-amber-50 p-4 rounded-lg shadow-sm">
-    <div class="text-2xl text-gray-700 font-medium">Predictive Words</div>
-</div> 
+<Stack>
+	<Stack direction="column" spacing={4}>
+		<Stack direction="row" spacing={4} grow>
+			<ScrollableContainer direction="vertical" scrollbarPosition="right">
+				<div class="flex flex-col gap-4 p-4">
+					{#each Array(10) as _, i}
+						<div
+							class="flex aspect-video w-full items-center justify-center rounded-lg bg-gray-200 font-medium text-gray-700"
+						>
+							Square {i + 1}
+						</div>
+					{/each}
+				</div>
+			</ScrollableContainer>
+
+			<ScrollableContainer direction="vertical" scrollbarPosition="left">
+				<div class="flex flex-col gap-4 p-4">
+					{#each Array(10) as _, i}
+						<div
+							class="flex aspect-video w-full items-center justify-center rounded-lg bg-gray-200 font-medium text-gray-700"
+						>
+							Square {i + 1}
+						</div>
+					{/each}
+				</div>
+			</ScrollableContainer>
+		</Stack>
+
+		<Stack direction="column" spacing={4} grow>
+			<ScrollableContainer direction="horizontal" scrollbarPosition="bottom">
+				<div class="flex gap-4 p-4">
+					{#each Array(10) as _, i}
+						<div
+							class="flex aspect-video h-full items-center justify-center rounded-lg bg-gray-200 font-medium text-gray-700 shrink-0"
+						>
+							Square {i + 1}
+						</div>
+					{/each}
+				</div>
+			</ScrollableContainer>
+
+			<ScrollableContainer direction="horizontal" scrollbarPosition="top">
+				<div class="flex gap-4 p-4">
+					{#each Array(10) as _, i}
+						<div
+							class="flex aspect-video h-full items-center justify-center rounded-lg bg-gray-200 font-medium text-gray-700 shrink-0"
+						>
+							Square {i + 1}
+						</div>
+					{/each}
+				</div>
+			</ScrollableContainer>
+		</Stack>
+	</Stack>
+</Stack>
