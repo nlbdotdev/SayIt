@@ -5,10 +5,11 @@
     export let scrollbarPosition: 'left' | 'right' | 'top' | 'bottom' = direction === 'vertical' ? 'right' : 'bottom';
 
     // Scrollbar customization
-    export let scrollbarSize = '2rem';           // Width/height of scrollbar
-    export let scrollbarSpacing = '0.5rem';      // Space from edge
-    export let scrollbarMinThumbSize = 80;       // Minimum thumb size in pixels
-    export let scrollbarBorderRadius = '0.75rem'; // Border radius of scrollbar
+    export let scrollbarSize = '1.5rem';        // Width/height of scrollbar
+    export let scrollbarSpacing = '0.25rem';    // Space from edge
+    export let scrollbarMinThumbSize = 60;      // Minimum thumb size in pixels
+    export let scrollbarBorderRadius = '0.5rem'; // Border radius of scrollbar
+    export let scrollbarPadding = '2.5rem';    // Padding between content and scrollbar
 
     let contentContainer: HTMLElement;
     let scrollTrack: HTMLElement;
@@ -268,6 +269,7 @@
     class:has-scrollbar={needsScrollbar}
     data-direction={direction}
     data-position={scrollbarPosition}
+    style="--scrollbar-padding-default: {scrollbarPadding}"
     on:mousedown={onContainerMouseDown}
 >
     <!-- Main content container -->
@@ -349,19 +351,19 @@
 
     /* Only apply padding when scrollbar is needed */
     :global(.scroll-container.has-scrollbar[data-direction="vertical"][data-position="right"]) {
-        padding-right: var(--scrollbar-padding, 3rem);
+        padding-right: var(--scrollbar-padding, var(--scrollbar-padding-default));
     }
 
     :global(.scroll-container.has-scrollbar[data-direction="vertical"][data-position="left"]) {
-        padding-left: var(--scrollbar-padding, 3rem);
+        padding-left: var(--scrollbar-padding, var(--scrollbar-padding-default));
     }
 
     :global(.scroll-container.has-scrollbar[data-direction="horizontal"][data-position="bottom"]) {
-        padding-bottom: var(--scrollbar-padding, 3rem);
+        padding-bottom: var(--scrollbar-padding, var(--scrollbar-padding-default));
     }
 
     :global(.scroll-container.has-scrollbar[data-direction="horizontal"][data-position="top"]) {
-        padding-top: var(--scrollbar-padding, 3rem);
+        padding-top: var(--scrollbar-padding, var(--scrollbar-padding-default));
     }
 
     /* Only apply grabbing cursor to non-interactive elements when actually dragging */

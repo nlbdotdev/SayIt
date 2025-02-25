@@ -5,12 +5,14 @@ export interface CoreWord {
 
 export interface CoreWordCategory {
 	name: string;
+	emoji: string;
 	words: Record<string, string>;
 }
 
 export const coreWordCategories: CoreWordCategory[] = [
 	{
 		name: 'Core',
+		emoji: '⭐',
 		words: {
 			I: '👤',
 			You: '👥',
@@ -25,6 +27,7 @@ export const coreWordCategories: CoreWordCategory[] = [
 	},
 	{
 		name: 'Needs',
+		emoji: '🎯',
 		words: {
 			Hungry: '🍽',
 			Thirsty: '🥤',
@@ -39,6 +42,7 @@ export const coreWordCategories: CoreWordCategory[] = [
 	},
 	{
 		name: 'Feelings',
+		emoji: '💭',
 		words: {
 			Happy: '😊',
 			Sad: '😢',
@@ -54,6 +58,7 @@ export const coreWordCategories: CoreWordCategory[] = [
 	},
 	{
 		name: 'Actions',
+		emoji: '▶️',
 		words: {
 			Want: '❤️',
 			Need: '📌',
@@ -83,6 +88,7 @@ export const coreWordCategories: CoreWordCategory[] = [
 	},
 	{
 		name: 'Social',
+		emoji: '🤝',
 		words: {
 			Yes: '✅',
 			No: '❌',
@@ -97,6 +103,7 @@ export const coreWordCategories: CoreWordCategory[] = [
 	},
 	{
 		name: 'Questions',
+		emoji: '❓',
 		words: {
 			What: '❓',
 			Where: '📍',
@@ -108,6 +115,7 @@ export const coreWordCategories: CoreWordCategory[] = [
 	},
 	{
 		name: 'Descriptions',
+		emoji: '📝',
 		words: {
 			Good: '👍',
 			Bad: '👎',
@@ -125,6 +133,7 @@ export const coreWordCategories: CoreWordCategory[] = [
 	},
 	{
 		name: 'Places',
+		emoji: '📍',
 		words: {
 			Here: '📍',
 			There: '📍',
@@ -140,6 +149,7 @@ export const coreWordCategories: CoreWordCategory[] = [
 	},
 	{
 		name: 'Directions',
+		emoji: '🧭',
 		words: {
 			On: '🔛',
 			Off: '🔘',
@@ -157,6 +167,7 @@ export const coreWordCategories: CoreWordCategory[] = [
 	},
 	{
 		name: 'Time',
+		emoji: '⏰',
 		words: {
 			Now: '⏳',
 			Later: '🕒',
@@ -172,6 +183,7 @@ export const coreWordCategories: CoreWordCategory[] = [
 	},
 	{
 		name: 'Objects',
+		emoji: '🎁',
 		words: {
 			Food: '🍔',
 			Drink: '🥤',
@@ -190,6 +202,7 @@ export const coreWordCategories: CoreWordCategory[] = [
 	},
 	{
 		name: 'Daily Life',
+		emoji: '📅',
 		words: {
 			Toilet: '🚽',
 			Shower: '🚿',

@@ -5,7 +5,7 @@
 	import { coreWordCategories } from '$lib/data/core-words';
 	import Stack from '../components/Stack.svelte';
 	import ScrollableContainer from '../components/ScrollableContainer.svelte';
-	import WordButton from '../components/WordButton.svelte';
+	import CategorySection from './CategorySection.svelte';
 
 	let expandedCategory: string | null = null;
 
@@ -37,10 +37,7 @@
 	</div>
 	
 	<ScrollableContainer direction="vertical">
-
 		<div class="flex flex-col gap-4 p-4">
-
-		<Stack direction="column" spacing={4} class="p-4">
 			{#each coreWordCategories as category, i}
 				{@const isExpanded = expandedCategory === category.name}
 				<div
@@ -49,41 +46,16 @@
 					transition:slide={{duration: 300, easing: quintOut}}
 				>
 					{#if !expandedCategory || isExpanded}
-						<Stack direction="column" spacing={4}>
-							<!-- Category button -->
-							<button
-								on:click={() => toggleCategory(category.name)}
-								class="flex h-20 w-full items-center justify-center rounded-xl {getBgColor(i)} p-4 font-medium shadow-sm transition-all hover:shadow-md hover:brightness-105"
-							>
-								{category.name}
-							</button>
-
-							<!-- Words container -->
-							{#if !isExpanded}
-								<ScrollableContainer direction="horizontal">
-									<div class="flex gap-6 p-4">
-										{#each Object.entries(category.words) as [word, emoji]}
-											<WordButton {word} {emoji} size="sm" />
-										{/each}
-									</div>
-								</ScrollableContainer>
-							{:else}
-								<div 
-									class="grid grid-cols-4 gap-6 rounded-xl bg-white p-6 shadow-inner"
-									transition:slide={{duration: 300, easing: quintOut}}
-								>
-									{#each Object.entries(category.words) as [word, emoji]}
-										<WordButton {word} {emoji} size="lg" />
-									{/each}
-								</div>
-							{/if}
-						</Stack>
+						<CategorySection
+							{category}
+							{isExpanded}
+							bgColor={getBgColor(i)}
+							onToggle={() => toggleCategory(category.name)}
+						/>
 					{/if}
 				</div>
 			{/each}
-		</Stack>
-	</div>
-
+		</div>
 	</ScrollableContainer>
 </Stack>
 

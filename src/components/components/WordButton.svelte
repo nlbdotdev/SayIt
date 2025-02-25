@@ -5,9 +5,9 @@
     export let onClick: () => void = () => {};
 
     const sizeClasses = {
-        sm: 'h-16 w-16 text-lg',
-        md: 'h-24 w-24 text-xl',
-        lg: 'h-32 w-32 text-2xl'
+        sm: 'min-h-[4.5rem] min-w-[4.5rem] text-sm',
+        md: 'min-h-[6rem] min-w-[6rem] text-base',
+        lg: 'min-h-[7.5rem] min-w-[7.5rem] text-lg'
     };
 
     const emojiSizeClasses = {
@@ -16,11 +16,26 @@
         lg: 'text-4xl'
     };
 </script>
-
-<button
+    <button
     on:click={onClick}
-    class="flex flex-col items-center justify-center gap-2 rounded-xl bg-white p-4 shadow-sm transition-all hover:shadow-md hover:brightness-105 {sizeClasses[size]}"
+    class="group flex aspect-square flex-col items-center justify-center gap-1.5 rounded-lg bg-white p-2
+    transition-all duration-200 ease-out cursor-pointer select-none
+    hover:bg-blue-50
+    active:bg-blue-100 active:translate-y-[1px]
+    {sizeClasses[size]}"
 >
-    <span class="block {emojiSizeClasses[size]}">{emoji}</span>
-    <span class="text-center text-gray-700">{word}</span>
+    <span 
+        class="block transition-transform duration-200 ease-out group-hover:scale-125 {emojiSizeClasses[size]}"
+    >{emoji}</span>
+    <span class="text-center text-gray-700 group-hover:text-gray-900 line-clamp-2">{word}</span>
 </button>
+
+
+<style>
+    button {
+        backface-visibility: hidden;
+        transform: translateZ(0);
+        -webkit-font-smoothing: subpixel-antialiased;
+        will-change: transform;
+    }
+</style>
