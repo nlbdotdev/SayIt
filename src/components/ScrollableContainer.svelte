@@ -12,6 +12,8 @@
     let startPos = 0;
     let startScroll = 0;
     let resizeObserver: ResizeObserver;
+    let dragStartTime = 0;
+    let hasMoved = false;
 
     onMount(() => {
         resizeObserver = new ResizeObserver(() => {
@@ -44,7 +46,8 @@
             if (
                 interactiveTags.includes(current.tagName) ||
                 interactiveRoles.includes(current.getAttribute('role') || '') ||
-                current === scrollThumb
+                current === scrollThumb ||
+                current.hasAttribute('on:click')
             ) {
                 return true;
             }
@@ -58,6 +61,8 @@
         if (isInteractive(target)) return;
 
         isDragging = true;
+        hasMoved = false;
+        dragStartTime = Date.now();
         startPos = direction === 'vertical' ? e.clientY : e.clientX;
         startScroll = direction === 'vertical' ? contentContainer.scrollTop : contentContainer.scrollLeft;
         
@@ -69,22 +74,41 @@
     function onContainerMouseMove(e: MouseEvent) {
         if (!isDragging || isThumbDragging) return;
 
-        e.preventDefault();
-        
         const delta = direction === 'vertical' 
             ? startPos - e.clientY
             : startPos - e.clientX;
 
-        if (direction === 'vertical') {
-            contentContainer.scrollTop = startScroll + delta;
-        } else {
-            contentContainer.scrollLeft = startScroll + delta;
+        // Only start dragging if mouse has moved more than 5px
+        if (!hasMoved && Math.abs(delta) > 5) {
+            hasMoved = true;
+            e.preventDefault();
         }
 
-        updateThumbPosition();
+        if (hasMoved) {
+            if (direction === 'vertical') {
+                contentContainer.scrollTop = startScroll + delta;
+            } else {
+                contentContainer.scrollLeft = startScroll + delta;
+            }
+            updateThumbPosition();
+        }
     }
 
-    function onContainerMouseUp() {
+    function onContainerMouseUp(e: MouseEvent) {
+        // If it's a quick click without movement, let it propagate
+        if (!hasMoved && (Date.now() - dragStartTime < 200)) {
+            isDragging = false;
+            document.body.style.userSelect = '';
+            document.removeEventListener('mousemove', onContainerMouseMove);
+            document.removeEventListener('mouseup', onContainerMouseUp);
+            return;
+        }
+
+        if (hasMoved) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
         isDragging = false;
         document.body.style.userSelect = '';
         document.removeEventListener('mousemove', onContainerMouseMove);
@@ -186,8 +210,9 @@
 </script>
 
 <div 
-    class="scroll-container relative h-full w-full overflow-hidden cursor-grab active:cursor-grabbing"
-    class:grabbing={isDragging}
+    class="scroll-container relative h-full w-full overflow-hidden"
+    class:cursor-grab={!isDragging}
+    class:cursor-grabbing={isDragging && hasMoved}
     data-direction={direction}
     data-position={scrollbarPosition}
     on:mousedown={onContainerMouseDown}
@@ -272,7 +297,12 @@
         padding-top: 48px;
     }
 
-    .grabbing * {
+    /* Only apply grabbing cursor to non-interactive elements when actually dragging */
+    .cursor-grabbing :not(button):not(a):not(input):not([role="button"]) {
         cursor: grabbing !important;
+    }
+
+    .cursor-grab :not(button):not(a):not(input):not([role="button"]) {
+        cursor: grab;
     }
 </style> 
