@@ -1,8 +1,9 @@
 <script lang="ts">
+    import { messageStore } from '$lib/stores/messageStore';
+
     export let word: string;
     export let emoji: string;
     export let size: 'sm' | 'md' | 'lg' = 'md';
-    export let onClick: () => void = () => {};
 
     const sizeClasses = {
         sm: 'min-h-[4.5rem] min-w-[4.5rem] text-sm',
@@ -15,9 +16,14 @@
         md: 'text-3xl',
         lg: 'text-4xl'
     };
+
+    function handleClick() {
+        messageStore.addWord(word);
+    }
 </script>
-    <button
-    on:click={onClick}
+
+<button
+    on:click={handleClick}
     class="group flex aspect-square flex-col items-center justify-center gap-1.5 rounded-lg bg-white p-2
     transition-all duration-200 ease-out cursor-pointer select-none
     hover:bg-blue-50
@@ -29,7 +35,6 @@
     >{emoji}</span>
     <span class="text-center text-gray-700 group-hover:text-gray-900 line-clamp-2">{word}</span>
 </button>
-
 
 <style>
     button {
