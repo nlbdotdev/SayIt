@@ -15,7 +15,7 @@
 	<!-- Category button -->
 	<button
 		on:click={onToggle}
-		class="flex h-20 min-w-36 items-center justify-center gap-3 rounded-xl {bgColor} p-4 font-medium 
+		class="flex h-18 min-w-36 items-center justify-center gap-3 rounded-xl {bgColor} p-4 font-medium 
 		shadow-sm transition-all duration-200 cursor-pointer select-none
 		hover:scale-105 hover:shadow-md
 		active:scale-95 active:brightness-95"

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { slide } from 'svelte/transition';
 	import { quintOut } from 'svelte/easing';
-	import { ChevronRight } from 'lucide-svelte';
+	import { Home, ChevronRight } from 'lucide-svelte';
 	import { coreWordCategories } from '$lib/data/core-words';
 	import Stack from '../components/Stack.svelte';
 	import ScrollableContainer from '../components/ScrollableContainer.svelte';
@@ -11,6 +11,10 @@
 
 	function toggleCategory(categoryName: string) {
 		expandedCategory = expandedCategory === categoryName ? null : categoryName;
+	}
+
+	function resetCategory() {
+		expandedCategory = null;
 	}
 
 	// Generate a background color based on index
@@ -29,10 +33,20 @@
 <Stack direction="column" class="h-full w-full overflow-hidden rounded-lg bg-gray-50 p-6 shadow-sm">
 	<!-- Header with breadcrumb -->
 	<div class="mb-2 flex items-center gap-4">
-		<h2 class="text-2xl font-medium text-gray-700">Core Words</h2>
+		<div class="flex items-center gap-3">
+			<Home class="size-6 text-gray-600" />
+			<button
+				class="text-2xl font-medium text-gray-700 hover:text-blue-600 transition-colors duration-200"
+				on:click={resetCategory}
+			>
+				Core Words
+			</button>
+		</div>
 		{#if expandedCategory}
-			<ChevronRight class="size-6 text-gray-400" />
-			<span class="text-2xl font-medium text-blue-600">{expandedCategory}</span>
+			<div class="flex items-center gap-3">
+				<ChevronRight class="size-6 text-gray-400" />
+				<span class="text-2xl font-medium text-blue-600">{expandedCategory}</span>
+			</div>
 		{/if}
 	</div>
 	
