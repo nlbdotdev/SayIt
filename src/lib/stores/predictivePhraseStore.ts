@@ -3,6 +3,25 @@ import { writable } from 'svelte/store';
 export const predictivePhrases = writable<string[]>([]);
 export const isLoading = writable(false);
 
+// Simple local storage key
+const PREDICTIONS_CACHE_KEY = 'predictions_cache';
+
+// Simple cache interface
+interface PredictionCache {
+    [key: string]: string[];  // input text -> predicted words
+}
+
+// Load cache from localStorage
+function loadCache(): PredictionCache {
+    const cached = localStorage.getItem(PREDICTIONS_CACHE_KEY);
+    return cached ? JSON.parse(cached) : {};
+}
+
+// Save cache to localStorage
+function saveCache(cache: PredictionCache) {
+    localStorage.setItem(PREDICTIONS_CACHE_KEY, JSON.stringify(cache));
+}
+
 let debounceTimer: NodeJS.Timeout;
 
 export async function fetchPredictivePhrases(text: string) {
@@ -12,6 +31,14 @@ export async function fetchPredictivePhrases(text: string) {
     const words = text.split(' ');
     const uniqueWords = words.filter((word, index) => word !== words[index - 1]);
     const cleanedText = uniqueWords.join(' ');
+
+    // Check cache first
+    const cache = loadCache();
+    if (cache[cleanedText]) {
+        console.log('Cache hit for:', cleanedText);
+        predictivePhrases.set(cache[cleanedText]);
+        return;
+    }
     
     // Clear any existing timeout
     clearTimeout(debounceTimer);
@@ -42,6 +69,12 @@ export async function fetchPredictivePhrases(text: string) {
 
                 // Remove duplicates and empty strings
                 const uniquePhrases = [...new Set(normalizedPhrases)].filter(Boolean);
+                
+                // Update cache
+                const updatedCache = loadCache();
+                updatedCache[cleanedText] = uniquePhrases;
+                saveCache(updatedCache);
+                
                 predictivePhrases.set(uniquePhrases);
             } else {
                 predictivePhrases.set([]);
