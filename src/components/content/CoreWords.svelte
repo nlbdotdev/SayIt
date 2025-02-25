@@ -4,7 +4,7 @@
 	import { ChevronRight } from 'lucide-svelte';
 	import { coreWordCategories } from '$lib/data/core-words';
 	import Stack from '../components/Stack.svelte';
-	import ScrollableContainer from '../ScrollableContainer.svelte';
+	import ScrollableContainer from '../components/ScrollableContainer.svelte';
 	import WordButton from '../components/WordButton.svelte';
 
 	let expandedCategory: string | null = null;

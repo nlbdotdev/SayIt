@@ -1,5 +1,5 @@
 <script lang="ts">
-	import ScrollableContainer from '../ScrollableContainer.svelte';
+	import ScrollableContainer from '../components/ScrollableContainer.svelte';
 	import Stack from '../components/Stack.svelte';
 </script>
 
