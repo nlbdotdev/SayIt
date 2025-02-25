@@ -8,12 +8,12 @@
     let scrollTrack: HTMLElement;
     let scrollThumb: HTMLElement;
     let isDragging = false;
+    let isThumbDragging = false;
     let startPos = 0;
     let startScroll = 0;
     let resizeObserver: ResizeObserver;
 
     onMount(() => {
-        // Create resize observer to watch for container size changes
         resizeObserver = new ResizeObserver(() => {
             updateThumbPosition();
         });
@@ -22,8 +22,6 @@
             resizeObserver.observe(contentContainer);
             contentContainer.addEventListener('scroll', updateThumbPosition);
             window.addEventListener('resize', updateThumbPosition);
-            
-            // Initial update
             setTimeout(updateThumbPosition, 0);
         }
     });
@@ -37,21 +35,76 @@
         }
     });
 
-    function onMouseDown(e: MouseEvent) {
+    function isInteractive(element: HTMLElement): boolean {
+        const interactiveTags = ['BUTTON', 'A', 'INPUT', 'SELECT', 'TEXTAREA'];
+        const interactiveRoles = ['button', 'link', 'checkbox', 'radio', 'switch', 'option'];
+        
+        let current: HTMLElement | null = element;
+        while (current && current !== contentContainer) {
+            if (
+                interactiveTags.includes(current.tagName) ||
+                interactiveRoles.includes(current.getAttribute('role') || '') ||
+                current === scrollThumb
+            ) {
+                return true;
+            }
+            current = current.parentElement;
+        }
+        return false;
+    }
+
+    function onContainerMouseDown(e: MouseEvent) {
+        const target = e.target as HTMLElement;
+        if (isInteractive(target)) return;
+
         isDragging = true;
         startPos = direction === 'vertical' ? e.clientY : e.clientX;
         startScroll = direction === 'vertical' ? contentContainer.scrollTop : contentContainer.scrollLeft;
         
-        // Prevent text selection while dragging
         document.body.style.userSelect = 'none';
-        
-        // Add event listeners for drag and release
-        document.addEventListener('mousemove', onMouseMove);
-        document.addEventListener('mouseup', onMouseUp);
+        document.addEventListener('mousemove', onContainerMouseMove);
+        document.addEventListener('mouseup', onContainerMouseUp);
     }
 
-    function onMouseMove(e: MouseEvent) {
-        if (!isDragging) return;
+    function onContainerMouseMove(e: MouseEvent) {
+        if (!isDragging || isThumbDragging) return;
+
+        e.preventDefault();
+        
+        const delta = direction === 'vertical' 
+            ? startPos - e.clientY
+            : startPos - e.clientX;
+
+        if (direction === 'vertical') {
+            contentContainer.scrollTop = startScroll + delta;
+        } else {
+            contentContainer.scrollLeft = startScroll + delta;
+        }
+
+        updateThumbPosition();
+    }
+
+    function onContainerMouseUp() {
+        isDragging = false;
+        document.body.style.userSelect = '';
+        document.removeEventListener('mousemove', onContainerMouseMove);
+        document.removeEventListener('mouseup', onContainerMouseUp);
+    }
+
+    function onThumbMouseDown(e: MouseEvent) {
+        e.stopPropagation();
+        isThumbDragging = true;
+        isDragging = true;
+        startPos = direction === 'vertical' ? e.clientY : e.clientX;
+        startScroll = direction === 'vertical' ? contentContainer.scrollTop : contentContainer.scrollLeft;
+        
+        document.body.style.userSelect = 'none';
+        document.addEventListener('mousemove', onThumbMouseMove);
+        document.addEventListener('mouseup', onThumbMouseUp);
+    }
+
+    function onThumbMouseMove(e: MouseEvent) {
+        if (!isThumbDragging) return;
 
         e.preventDefault();
         
@@ -80,15 +133,15 @@
             contentContainer.scrollLeft = newScroll;
         }
 
-        // Update thumb position immediately for smoother dragging
         updateThumbPosition();
     }
 
-    function onMouseUp() {
+    function onThumbMouseUp() {
+        isThumbDragging = false;
         isDragging = false;
         document.body.style.userSelect = '';
-        document.removeEventListener('mousemove', onMouseMove);
-        document.removeEventListener('mouseup', onMouseUp);
+        document.removeEventListener('mousemove', onThumbMouseMove);
+        document.removeEventListener('mouseup', onThumbMouseUp);
     }
 
     function updateThumbPosition() {
@@ -133,9 +186,11 @@
 </script>
 
 <div 
-    class="scroll-container relative h-full w-full overflow-hidden"
+    class="scroll-container relative h-full w-full overflow-hidden cursor-grab active:cursor-grabbing"
+    class:grabbing={isDragging}
     data-direction={direction}
     data-position={scrollbarPosition}
+    on:mousedown={onContainerMouseDown}
 >
     <!-- Main content container -->
     <div 
@@ -161,10 +216,10 @@
         >
             <div
                 bind:this={scrollThumb}
-                on:mousedown={onMouseDown}
+                on:mousedown|stopPropagation={onThumbMouseDown}
                 class="absolute w-full bg-white rounded-xl cursor-pointer shadow-md flex items-center justify-center"
-                class:shadow-lg={isDragging}
-                class:bg-gray-50={isDragging}
+                class:shadow-lg={isThumbDragging}
+                class:bg-gray-50={isThumbDragging}
             >
                 <MoveVertical class="size-5 text-gray-400" />
             </div>
@@ -179,10 +234,10 @@
         >
             <div
                 bind:this={scrollThumb}
-                on:mousedown={onMouseDown}
+                on:mousedown|stopPropagation={onThumbMouseDown}
                 class="absolute h-full bg-white rounded-xl cursor-pointer shadow-md flex items-center justify-center"
-                class:shadow-lg={isDragging}
-                class:bg-gray-50={isDragging}
+                class:shadow-lg={isThumbDragging}
+                class:bg-gray-50={isThumbDragging}
             >
                 <MoveHorizontal class="size-5 text-gray-400" />
             </div>
@@ -215,5 +270,9 @@
 
     :global(.scroll-container[data-direction="horizontal"][data-position="top"]) {
         padding-top: 48px;
+    }
+
+    .grabbing * {
+        cursor: grabbing !important;
     }
 </style> 
