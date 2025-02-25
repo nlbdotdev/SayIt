@@ -8,13 +8,13 @@
 	$: console.log('Predictive phrases:', $predictivePhrases);
 </script>
 
-<Stack direction="column" class="h-full w-full bg-purple-50 p-4 rounded-lg shadow-sm">
-	<h2 class="text-xl text-gray-700 font-medium mb-4">Predictive Words</h2>
-	
-	<ScrollableContainer direction="vertical" class="flex-1">
+<Stack direction="column" class="h-full w-full rounded-lg bg-purple-50 p-4 shadow-sm">
+	<h2 class="mb-4 text-xl font-medium text-gray-700">Predictive Words</h2>
+
+	<ScrollableContainer direction="vertical">
 		{#if $isLoading}
 			<div class="flex h-full items-center justify-center">
-				<Loader2 class="size-8 text-blue-500 animate-spin" />
+				<Loader2 class="size-8 animate-spin text-blue-500" />
 			</div>
 		{:else}
 			<div class="flex flex-wrap gap-4 p-4">
