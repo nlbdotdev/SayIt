@@ -1,8 +1,19 @@
 <script lang="ts">
     import { X, ArrowLeft, Volume2 } from 'lucide-svelte';
     import { messageStore } from '$lib/stores/messageStore';
+    import { predictivePhrases, fetchPredictivePhrases } from '$lib/stores/predictivePhraseStore';
 
-    $: message = $messageStore.words.join(' ');
+    // Watch the message store directly instead of the derived userText
+    $: if ($messageStore.words.length > 0) {
+        const text = $messageStore.words.join(' ');
+        if (text.trim() !== '') {
+            console.log('Triggering fetch for:', text);
+            fetchPredictivePhrases(text);
+        }
+    }
+
+    // Keep userText as a derived value for display purposes only
+    $: userText = $messageStore.words.join(' ');
 </script>
 
 <div class="h-full w-full flex gap-4 bg-blue-50 p-4 rounded-lg shadow-sm">
@@ -19,7 +30,7 @@
     <!-- Message display area -->
     <div class="flex-1 bg-white rounded-lg p-4 overflow-y-auto">
         <p class="text-2xl text-gray-700 break-words">
-            {message || 'Start selecting words...'}
+            {userText || 'Start selecting words...'}
         </p>
     </div>
 
@@ -47,4 +58,11 @@
             <span>Clear</span>
         </button>
     </div>
-</div> 
+</div>
+
+<!-- Predictions list -->
+<ul>
+    {#each $predictivePhrases as word}
+        <li>{word}</li>
+    {/each}
+</ul> 
