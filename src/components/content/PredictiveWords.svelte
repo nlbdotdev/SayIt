@@ -17,9 +17,9 @@
 				<Loader2 class="size-8 text-blue-500 animate-spin" />
 			</div>
 		{:else}
-			<div class="grid grid-cols-2 gap-4 p-4">
+			<div class="flex flex-wrap gap-4 p-4">
 				{#each $predictivePhrases as phrase}
-					<WordButton word={phrase} emoji="💬" />
+					<WordButton word={phrase} emoji="💬" size="md" />
 				{/each}
 			</div>
 		{/if}
