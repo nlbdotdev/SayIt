@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { onDestroy } from 'svelte';
+    import { onDestroy, onMount } from 'svelte';
     import { MoveVertical, MoveHorizontal } from 'lucide-svelte';
     export let direction: 'horizontal' | 'vertical' = 'vertical';
     export let scrollbarPosition: 'left' | 'right' | 'top' | 'bottom' = direction === 'vertical' ? 'right' : 'bottom';
@@ -10,6 +10,32 @@
     let isDragging = false;
     let startPos = 0;
     let startScroll = 0;
+    let resizeObserver: ResizeObserver;
+
+    onMount(() => {
+        // Create resize observer to watch for container size changes
+        resizeObserver = new ResizeObserver(() => {
+            updateThumbPosition();
+        });
+
+        if (contentContainer) {
+            resizeObserver.observe(contentContainer);
+            contentContainer.addEventListener('scroll', updateThumbPosition);
+            window.addEventListener('resize', updateThumbPosition);
+            
+            // Initial update
+            setTimeout(updateThumbPosition, 0);
+        }
+    });
+
+    onDestroy(() => {
+        if (contentContainer) {
+            resizeObserver?.unobserve(contentContainer);
+            resizeObserver?.disconnect();
+            contentContainer.removeEventListener('scroll', updateThumbPosition);
+            window.removeEventListener('resize', updateThumbPosition);
+        }
+    });
 
     function onMouseDown(e: MouseEvent) {
         isDragging = true;
@@ -103,19 +129,6 @@
             scrollThumb.style.width = `${thumbSize}px`;
             scrollThumb.style.transform = `translateX(${thumbPos}px)`;
         }
-    }
-
-    $: if (contentContainer) {
-        contentContainer.addEventListener('scroll', updateThumbPosition);
-        window.addEventListener('resize', updateThumbPosition);
-        
-        // Initial update
-        setTimeout(updateThumbPosition, 0);
-        
-        onDestroy(() => {
-            contentContainer.removeEventListener('scroll', updateThumbPosition);
-            window.removeEventListener('resize', updateThumbPosition);
-        });
     }
 </script>
 
