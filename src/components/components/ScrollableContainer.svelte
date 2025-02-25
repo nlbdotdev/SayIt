@@ -4,6 +4,12 @@
     export let direction: 'horizontal' | 'vertical' = 'vertical';
     export let scrollbarPosition: 'left' | 'right' | 'top' | 'bottom' = direction === 'vertical' ? 'right' : 'bottom';
 
+    // Scrollbar customization
+    export let scrollbarSize = '2rem';           // Width/height of scrollbar
+    export let scrollbarSpacing = '0.5rem';      // Space from edge
+    export let scrollbarMinThumbSize = 80;       // Minimum thumb size in pixels
+    export let scrollbarBorderRadius = '0.75rem'; // Border radius of scrollbar
+
     let contentContainer: HTMLElement;
     let scrollTrack: HTMLElement;
     let scrollThumb: HTMLElement;
@@ -73,13 +79,18 @@
 
     function onContainerMouseDown(e: MouseEvent) {
         const target = e.target as HTMLElement;
-        if (isInteractive(target)) return;
-
+        const isInteractiveElement = isInteractive(target);
+        
         isDragging = true;
         hasMoved = false;
         dragStartTime = Date.now();
         startPos = direction === 'vertical' ? e.clientY : e.clientX;
         startScroll = direction === 'vertical' ? contentContainer.scrollTop : contentContainer.scrollLeft;
+        
+        // If it's an interactive element, prevent the drag start until we confirm it's a drag
+        if (isInteractiveElement) {
+            isDragging = false;
+        }
         
         document.body.style.userSelect = 'none';
         document.addEventListener('mousemove', onContainerMouseMove);
@@ -87,19 +98,36 @@
     }
 
     function onContainerMouseMove(e: MouseEvent) {
-        if (!isDragging || isThumbDragging) return;
+        if (isThumbDragging) return;
 
         const delta = direction === 'vertical' 
             ? startPos - e.clientY
             : startPos - e.clientX;
 
-        // Only start dragging if mouse has moved more than 5px
-        if (!hasMoved && Math.abs(delta) > 5) {
+        const target = e.target as HTMLElement;
+        const isInteractiveElement = isInteractive(target);
+
+        // For interactive elements, require more movement before starting drag
+        const moveThreshold = isInteractiveElement ? 15 : 5;
+
+        // Only start dragging if mouse has moved more than threshold
+        if (!hasMoved && Math.abs(delta) > moveThreshold) {
             hasMoved = true;
+            isDragging = true;
             e.preventDefault();
+            
+            // Once we confirm it's a drag on an interactive element, prevent its click
+            if (isInteractiveElement) {
+                const preventClick = (e: MouseEvent) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    target.removeEventListener('click', preventClick, true);
+                };
+                target.addEventListener('click', preventClick, true);
+            }
         }
 
-        if (hasMoved) {
+        if (hasMoved && isDragging) {
             if (direction === 'vertical') {
                 contentContainer.scrollTop = startScroll + delta;
             } else {
@@ -110,8 +138,11 @@
     }
 
     function onContainerMouseUp(e: MouseEvent) {
-        // If it's a quick click without movement, let it propagate
-        if (!hasMoved && (Date.now() - dragStartTime < 200)) {
+        const target = e.target as HTMLElement;
+        const isInteractiveElement = isInteractive(target);
+
+        // If it's a quick click without movement on an interactive element, let it through
+        if (!hasMoved && isInteractiveElement) {
             isDragging = false;
             document.body.style.userSelect = '';
             document.removeEventListener('mousemove', onContainerMouseMove);
@@ -205,7 +236,7 @@
         // Calculate thumb size
         const thumbSize = Math.max(
             (viewportSize / contentSize) * trackSize,
-            80 // Minimum thumb size
+            scrollbarMinThumbSize // Minimum thumb size
         );
 
         // Calculate thumb position
@@ -227,8 +258,11 @@
     }
 </script>
 
+<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <div 
     class="scroll-container relative h-full w-full overflow-hidden"
+    role="region"
+    aria-label="Scrollable content"
     class:cursor-grab={!isDragging}
     class:cursor-grabbing={isDragging && hasMoved}
     class:has-scrollbar={needsScrollbar}
@@ -254,17 +288,25 @@
         {#if direction === 'vertical'}
             <div 
                 bind:this={scrollTrack}
-                class="absolute w-8 bg-gray-100 rounded-xl"
+                role="presentation"
+                class="absolute bg-gray-100 rounded-xl"
                 class:left-2={scrollbarPosition === 'left'}
                 class:right-2={scrollbarPosition === 'right'}
-                style="top: 4px; bottom: 4px;"
+                style="
+                    top: {scrollbarSpacing}; 
+                    bottom: {scrollbarSpacing}; 
+                    width: {scrollbarSize};
+                    border-radius: {scrollbarBorderRadius};
+                "
             >
                 <div
                     bind:this={scrollThumb}
+                    role="presentation"
                     on:mousedown|stopPropagation={onThumbMouseDown}
                     class="absolute w-full bg-white rounded-xl cursor-pointer shadow-md flex items-center justify-center"
                     class:shadow-lg={isThumbDragging}
                     class:bg-gray-50={isThumbDragging}
+                    style="border-radius: {scrollbarBorderRadius};"
                 >
                     <MoveVertical class="size-5 text-gray-400" />
                 </div>
@@ -272,17 +314,25 @@
         {:else}
             <div 
                 bind:this={scrollTrack}
-                class="absolute h-8 bg-gray-100 rounded-xl"
+                role="presentation"
+                class="absolute bg-gray-100 rounded-xl"
                 class:top-2={scrollbarPosition === 'top'}
                 class:bottom-2={scrollbarPosition === 'bottom'}
-                style="left: 4px; right: 4px;"
+                style="
+                    left: {scrollbarSpacing}; 
+                    right: {scrollbarSpacing}; 
+                    height: {scrollbarSize};
+                    border-radius: {scrollbarBorderRadius};
+                "
             >
                 <div
                     bind:this={scrollThumb}
+                    role="presentation"
                     on:mousedown|stopPropagation={onThumbMouseDown}
                     class="absolute h-full bg-white rounded-xl cursor-pointer shadow-md flex items-center justify-center"
                     class:shadow-lg={isThumbDragging}
                     class:bg-gray-50={isThumbDragging}
+                    style="border-radius: {scrollbarBorderRadius};"
                 >
                     <MoveHorizontal class="size-5 text-gray-400" />
                 </div>
@@ -299,19 +349,19 @@
 
     /* Only apply padding when scrollbar is needed */
     :global(.scroll-container.has-scrollbar[data-direction="vertical"][data-position="right"]) {
-        padding-right: 48px;
+        padding-right: var(--scrollbar-padding, 3rem);
     }
 
     :global(.scroll-container.has-scrollbar[data-direction="vertical"][data-position="left"]) {
-        padding-left: 48px;
+        padding-left: var(--scrollbar-padding, 3rem);
     }
 
     :global(.scroll-container.has-scrollbar[data-direction="horizontal"][data-position="bottom"]) {
-        padding-bottom: 48px;
+        padding-bottom: var(--scrollbar-padding, 3rem);
     }
 
     :global(.scroll-container.has-scrollbar[data-direction="horizontal"][data-position="top"]) {
-        padding-top: 48px;
+        padding-top: var(--scrollbar-padding, 3rem);
     }
 
     /* Only apply grabbing cursor to non-interactive elements when actually dragging */
