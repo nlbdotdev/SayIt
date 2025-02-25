@@ -14,12 +14,21 @@
 		"lint": "prettier --check . && eslint .",
 		"test:e2e": "playwright test",
 		"test": "npm run test:e2e && npm run test:unit -- --run",
-		"test:unit": "vitest"
+		"test:unit": "vitest",
+		"dev:vite": "vite --host --port 5001",
+		"dev:ios": "run-p dev:start cap-run:ios",
+		"dev:start": "run-p dev:vite",
+		"cap-run:ios": "cap sync ios && cap open ios"
 	},
 	"devDependencies": {
+		"@capacitor/android": "^7.0.1",
+		"@capacitor/cli": "^7.0.1",
+		"@capacitor/core": "^7.0.1",
+		"@capacitor/ios": "^7.0.1",
 		"@eslint/compat": "^1.2.5",
 		"@eslint/js": "^9.18.0",
 		"@playwright/test": "^1.49.1",
+		"@sveltejs/adapter-static": "^3.0.8",
 		"@sveltejs/adapter-vercel": "^5.5.2",
 		"@sveltejs/kit": "^2.16.0",
 		"@sveltejs/vite-plugin-svelte": "^5.0.0",
@@ -31,6 +40,7 @@
 		"eslint-plugin-svelte": "^2.46.1",
 		"globals": "^15.14.0",
 		"jsdom": "^25.0.1",
+		"npm-run-all": "^4.1.5",
 		"prettier": "^3.4.2",
 		"prettier-plugin-svelte": "^3.3.3",
 		"prettier-plugin-tailwindcss": "^0.6.11",
@@ -46,5 +56,9 @@
 		"onlyBuiltDependencies": [
 			"esbuild"
 		]
+	},
+	"dependencies": {
+		"lucide-svelte": "^0.475.0",
+		"paneforge": "^0.0.6"
 	}
 }
