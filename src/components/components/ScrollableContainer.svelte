@@ -1,6 +1,7 @@
 <script lang="ts">
     import { onDestroy, onMount } from 'svelte';
     import { MoveVertical, MoveHorizontal } from 'lucide-svelte';
+    import { scrollbarsVisible } from '$lib/stores/layoutStore';
     export let direction: 'horizontal' | 'vertical' = 'vertical';
     export let scrollbarPosition: 'left' | 'right' | 'top' | 'bottom' = direction === 'vertical' ? 'right' : 'bottom';
 
@@ -22,6 +23,15 @@
     let dragStartTime = 0;
     let hasMoved = false;
     let needsScrollbar = false;
+
+    // Subscribe to scrollbarsVisible changes to trigger recalculation
+    $: if ($scrollbarsVisible) {
+        // Wait for next tick to ensure DOM is updated
+        setTimeout(() => {
+            updateThumbPosition();
+            checkIfNeedsScrollbar();
+        }, 0);
+    }
 
     onMount(() => {
         resizeObserver = new ResizeObserver(() => {
@@ -286,12 +296,12 @@
     </div>
 
     <!-- Custom scrollbar -->
-    {#if needsScrollbar}
+    {#if needsScrollbar && $scrollbarsVisible}
         {#if direction === 'vertical'}
             <div 
                 bind:this={scrollTrack}
                 role="presentation"
-                class="absolute bg-gray-100 rounded-xl"
+                class="absolute bg-gray-100 rounded-xl custom-scrollbar"
                 class:left-2={scrollbarPosition === 'left'}
                 class:right-2={scrollbarPosition === 'right'}
                 style="
@@ -317,7 +327,7 @@
             <div 
                 bind:this={scrollTrack}
                 role="presentation"
-                class="absolute bg-gray-100 rounded-xl"
+                class="absolute bg-gray-100 rounded-xl custom-scrollbar"
                 class:top-2={scrollbarPosition === 'top'}
                 class:bottom-2={scrollbarPosition === 'bottom'}
                 style="
@@ -349,20 +359,37 @@
         display: none;
     }
 
-    /* Only apply padding when scrollbar is needed */
+    /* Only apply padding when scrollbar is needed AND visible */
     :global(.scroll-container.has-scrollbar[data-direction="vertical"][data-position="right"]) {
-        padding-right: var(--scrollbar-padding, var(--scrollbar-padding-default));
+        padding-right: 0;
     }
 
     :global(.scroll-container.has-scrollbar[data-direction="vertical"][data-position="left"]) {
-        padding-left: var(--scrollbar-padding, var(--scrollbar-padding-default));
+        padding-left: 0;
     }
 
     :global(.scroll-container.has-scrollbar[data-direction="horizontal"][data-position="bottom"]) {
-        padding-bottom: var(--scrollbar-padding, var(--scrollbar-padding-default));
+        padding-bottom: 0;
     }
 
     :global(.scroll-container.has-scrollbar[data-direction="horizontal"][data-position="top"]) {
+        padding-top: 0;
+    }
+
+    /* Apply padding only when scrollbar is visible */
+    :global(.scroll-container.has-scrollbar[data-direction="vertical"][data-position="right"]:has(.custom-scrollbar)) {
+        padding-right: var(--scrollbar-padding, var(--scrollbar-padding-default));
+    }
+
+    :global(.scroll-container.has-scrollbar[data-direction="vertical"][data-position="left"]:has(.custom-scrollbar)) {
+        padding-left: var(--scrollbar-padding, var(--scrollbar-padding-default));
+    }
+
+    :global(.scroll-container.has-scrollbar[data-direction="horizontal"][data-position="bottom"]:has(.custom-scrollbar)) {
+        padding-bottom: var(--scrollbar-padding, var(--scrollbar-padding-default));
+    }
+
+    :global(.scroll-container.has-scrollbar[data-direction="horizontal"][data-position="top"]:has(.custom-scrollbar)) {
         padding-top: var(--scrollbar-padding, var(--scrollbar-padding-default));
     }
 
