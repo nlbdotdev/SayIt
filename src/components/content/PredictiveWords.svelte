@@ -47,7 +47,14 @@
 				>
 					Click Me
 				</div>
+				<div
+					class="flex aspect-video h-full items-center justify-center rounded-lg bg-gray-200 font-medium text-gray-700 shrink-0 cursor-crosshair hover:bg-blue-500"
+					on:click={() => console.log('Square clicked')}
+				>
+					Click Me
 				</div>
+				</div>
+			<button on:click={() => console.log('Button clicked')}>Click Me</button>
 			</ScrollableContainer>
 
 			<ScrollableContainer direction="horizontal" scrollbarPosition="top">
