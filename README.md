@@ -1,6 +1,6 @@
 # SayIt
 
-A modern web application built with SvelteKit, TypeScript, and TailwindCSS. This project is designed to be deployed on Vercel and can also be packaged as a mobile app using Capacitor.
+An assistive (AAC) learning web application built with SvelteKit, TypeScript, and TailwindCSS. This project is designed to be deployed on Vercel and can also be packaged as a mobile app using Capacitor.
 
 ## 🚀 Features
 
