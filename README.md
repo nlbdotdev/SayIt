@@ -1,38 +1,99 @@
-# sv
+# SayIt
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+A modern web application built with SvelteKit, TypeScript, and TailwindCSS. This project is designed to be deployed on Vercel and can also be packaged as a mobile app using Capacitor.
 
-## Creating a project
+## 🚀 Features
 
-If you're seeing this, you've probably already done this step. Congrats!
+- Built with SvelteKit 2.0
+- TypeScript support
+- TailwindCSS for styling
+- Mobile app support via Capacitor
+- End-to-end testing with Playwright
+- Unit testing with Vitest
+- ESLint and Prettier for code quality
+- Vercel deployment ready
 
+## 🛠️ Tech Stack
+
+- **Frontend Framework**: SvelteKit 2.0
+- **Language**: TypeScript
+- **Styling**: TailwindCSS
+- **Testing**: 
+  - Playwright (E2E)
+  - Vitest (Unit tests)
+- **Mobile**: Capacitor
+- **Deployment**: Vercel
+- **Package Manager**: pnpm
+
+## 📦 Installation
+
+1. Clone the repository:
 ```bash
-# create a new project in the current directory
-npx sv create
-
-# create a new project in my-app
-npx sv create my-app
+git clone https://github.com/yourusername/sayit.git
+cd sayit
 ```
 
-## Developing
-
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
-
+2. Install dependencies:
 ```bash
-npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
+pnpm install
 ```
 
-## Building
+## 🚀 Development
 
-To create a production version of your app:
-
+### Web Development
 ```bash
-npm run build
+pnpm dev
 ```
 
-You can preview the production build with `npm run preview`.
+### iOS Development
+```bash
+pnpm dev:ios
+```
 
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+### Running Tests
+```bash
+# Run all tests
+pnpm test
+
+# Run E2E tests
+pnpm test:e2e
+
+# Run unit tests
+pnpm test:unit
+```
+
+### Code Quality
+```bash
+# Format code
+pnpm format
+
+# Lint code
+pnpm lint
+
+# Type checking
+pnpm check
+```
+
+## 📱 Mobile App Development
+
+The project is configured to work with Capacitor for mobile app development. To build for iOS:
+
+```bash
+pnpm dev:ios
+```
+
+## 🚀 Deployment
+
+The project is configured for deployment on Vercel. Simply push to your repository and Vercel will automatically deploy your changes.
+
+## 📝 License
+
+This project is licensed under the MIT License - see the LICENSE file for details.
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create your feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add some amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
