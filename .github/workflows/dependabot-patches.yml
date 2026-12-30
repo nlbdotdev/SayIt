@@ -53,7 +53,8 @@ jobs:
     if: >-
       always() && github.event.repository.visibility == 'public' &&
       (github.event_name == 'workflow_dispatch' || needs.eligibility.outputs.patch == 'true')
-    runs-on: ubuntu-latest
+    # Match the Ubuntu versions supported by the locked Playwright release.
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
