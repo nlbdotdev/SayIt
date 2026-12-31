@@ -1,0 +1,129 @@
+diff --git a/src/lib/stores/predictivePhraseStore.ts b/src/lib/stores/predictivePhraseStore.ts
+index 7bdfac8..008314e 100644
+--- a/src/lib/stores/predictivePhraseStore.ts
++++ b/src/lib/stores/predictivePhraseStore.ts
+@@ -3,90 +3,18 @@ import { writable } from 'svelte/store';
+ export const predictivePhrases = writable<string[]>([]);
+ export const isLoading = writable(false);
+ 
+-// Simple local storage key
+-const PREDICTIONS_CACHE_KEY = 'predictions_cache';
+-
+-// Simple cache interface
+-interface PredictionCache {
+-	[key: string]: string[]; // input text -> predicted words
+-}
+-
+-// Load cache from localStorage
+-function loadCache(): PredictionCache {
+-	const cached = localStorage.getItem(PREDICTIONS_CACHE_KEY);
+-	return cached ? JSON.parse(cached) : {};
+-}
+-
+-// Save cache to localStorage
+-function saveCache(cache: PredictionCache) {
+-	localStorage.setItem(PREDICTIONS_CACHE_KEY, JSON.stringify(cache));
+-}
+-
+-let debounceTimer: NodeJS.Timeout;
+-
+-export async function fetchPredictivePhrases(text: string) {
+-	console.log('Fetching predictive phrases for:', text);
+-
+-	// Remove duplicate consecutive words
+-	const words = text.split(' ');
+-	const uniqueWords = words.filter((word, index) => word !== words[index - 1]);
+-	const cleanedText = uniqueWords.join(' ');
+-
+-	// Check cache first
+-	const cache = loadCache();
+-	if (cache[cleanedText]) {
+-		console.log('Cache hit for:', cleanedText);
+-		predictivePhrases.set(cache[cleanedText]);
+-		return;
+-	}
+-
+-	// Clear any existing timeout
+-	clearTimeout(debounceTimer);
+-
+-	// Set a new timeout
+-	debounceTimer = setTimeout(async () => {
+-		isLoading.set(true);
+-		try {
+-			const res = await fetch('http://localhost:3000/api/hybridPredict', {
+-				method: 'POST',
+-				body: JSON.stringify({ text: cleanedText }),
+-				headers: { 'Content-Type': 'application/json' }
+-			});
+-
+-			const data = await res.json();
+-			console.log('Received predictive phrases:', data);
+-
+-			if (!data.error) {
+-				// Normalize the response data
+-				const normalizedPhrases = data.flatMap((item: string) => {
+-					// If it's a comma-separated string, split and clean
+-					if (typeof item === 'string' && item.includes(',')) {
+-						return item
+-							.split(',')
+-							.map((word) => word.trim())
+-							.filter(Boolean);
+-					}
+-					// Return single items as is
+-					return item;
+-				});
+-
+-				// Remove duplicates and empty strings
+-				const uniquePhrases = [...new Set(normalizedPhrases)].filter(Boolean);
+-
+-				// Update cache
+-				const updatedCache = loadCache();
+-				updatedCache[cleanedText] = uniquePhrases as string[];
+-				saveCache(updatedCache);
+-
+-				predictivePhrases.set(uniquePhrases as string[]);
+-			} else {
+-				predictivePhrases.set([]);
+-			}
+-		} catch (error) {
+-			console.error('Error fetching predictive phrases:', error);
+-			predictivePhrases.set([]);
+-		} finally {
+-			isLoading.set(false);
+-		}
+-	}, 100); // 100ms debounce
++const suggestions: Record<string, string[]> = {
++    i: ['want', 'need', 'like', 'can'],
++    you: ['can', 'are', 'help'],
++    want: ['more', 'to', 'that'],
++    need: ['help', 'a break', 'water'],
++    like: ['it', 'that', 'this'],
++    can: ['help', 'go', 'try'],
++    to: ['play', 'go', 'eat'],
++    go: ['outside', 'home', 'there']
++};
++
++export function fetchPredictivePhrases(text: string) {
++    const lastWord = text.trim().toLowerCase().split(/\s+/).at(-1);
++    predictivePhrases.set(lastWord ? (suggestions[lastWord] ?? []) : []);
+ }
+diff --git a/svelte.config.js b/svelte.config.js
+index 168d7d4..d820afa 100644
+--- a/svelte.config.js
++++ b/svelte.config.js
+@@ -1,4 +1,4 @@
+-import adapter from '@sveltejs/adapter-vercel';
++import adapter from '@sveltejs/adapter-static';
+ import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
+ 
+ /** @type {import('@sveltejs/kit').Config} */
+@@ -6,7 +6,8 @@ const config = {
+     preprocess: vitePreprocess(),
+ 
+     kit: {
+-        adapter: adapter()
++        adapter: adapter(),
++        paths: { base: '/project/say-it', relative: false }
+     }
+ };
+ 
